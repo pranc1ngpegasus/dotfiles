@@ -5,7 +5,7 @@
 ## 1Password
 
 - 用途: パスワードマネージャー
-- 詳細: 各サービスのパスワードや認証情報の保管に使う。SSH エージェントや Git コミット署名には使わず、Git の署名は Secure Enclave 内の鍵 (nix-secure-enclave-key) で行う
+- 詳細: 各サービスのパスワードや認証情報の保管に使う。SSH エージェントや Git コミット署名には使わず、Git の署名は Secure Enclave 内の鍵 (secure-enclave-key) で行う
 - 公式: https://1password.com/
 - インストール: macOS アプリとして手動インストール
 

@@ -1,10 +1,10 @@
 { inputs, ... }:
 {
   imports = [
-    inputs.nix-secure-enclave-key.homeManagerModules.default
+    inputs.secure-enclave-key.homeManagerModules.default
   ];
 
-  programs.nix-secure-enclave-key = {
+  programs.secure-enclave-key = {
     enable = true;
 
     identities = {

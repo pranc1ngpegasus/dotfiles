@@ -34,7 +34,7 @@ Determinate Nix はインストール時に `/etc/nix/nix.conf` を生成し、�
 - `determinateNix.customSettings` を `/etc/nix/nix.custom.conf` へ書き出す
 - `determinateNix.determinateNixd.*` を `/etc/determinate/config.json` へ書き出す
 
-このリポジトリでは `determinateNix.determinateNixd.garbageCollector.strategy = "automatic"` を設定し、NixOS 側と同じく Determinate Nixd の自動 GC に任せることを明示している。
+このリポジトリでは `determinateNix.determinateNixd.garbageCollector.strategy = "automatic"` を設定し、NixOS 側と同じく Determinate Nixd の自動 GC に任せることを明示している。加えて `determinateNix.customSettings` で `secure-enclave-key` の上流 Cachix (`https://ryoppippi.cachix.org`) を substituter として宣言している。上流 flake の `nixConfig` は `accept-flake-config` が無効なため効かず、これが無いと Swift のツールチェーン (約 700 MiB) を取得して毎回ビルドすることになる。
 
 macOS では nix-darwin の `nix.settings` が使われない。設定を足したいときは `determinateNix.customSettings` に書く。
 

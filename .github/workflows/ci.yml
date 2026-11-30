@@ -21,3 +21,8 @@ jobs:
       contents: read
     with:
       visibility: public
+      # secure-enclave-key は Swift でビルドする。上流の Cachix を使わないと
+      # macos-latest の CI がツールチェーン込みでフルビルドする。
+      extra-nix-conf: |
+        extra-substituters = https://ryoppippi.cachix.org
+        extra-trusted-public-keys = ryoppippi.cachix.org-1:b2LbtWNvJeL/qb1B6TYOMK+apaCps4SCbzlPRfSQIms=
