@@ -41,7 +41,7 @@ nix fmt
 - nixpkgs は FlakeHub の rolling チャンネル (`https://flakehub.com/f/NixOS/nixpkgs/0.1`) を追従している
 - Nix の配布は両 OS とも Determinate Nix を使い、flake input の `determinate` モジュールで宣言的に構成する。詳細は [docs/determinate-nix.md](docs/determinate-nix.md) を参照
 - Neovim nightly は neovim-nightly-overlay 経由で取得し、`modules/neovim-overlay.nix` の overlay で `pkgs.neovim-unwrapped` を nightly ビルドに差し替えている
-- GitHub への認証は `gh auth git-credential` による HTTPS 認証を使う。macOS の Git 署名は nix-secure-enclave-key で Secure Enclave 内の鍵を使って行い、秘密鍵をディスクに置かない
+- GitHub への認証は `gh auth git-credential` による HTTPS 認証を使う。macOS の Git 署名は secure-enclave-key で Secure Enclave 内の鍵を使って行い、秘密鍵をディスクに置かない
 - コンテナ実行環境は NixOS でのみ rootless の Docker を使う。`modules/nixos/docker.nix` が `virtualisation.docker.rootless` を有効にし、CLI と buildx、compose は `home/linux/docker.nix` で導入する
 - CLI パッケージ一覧は `home/base/programs/packages.nix` に集約している (LSP など editor 用のパッケージは `home/base/editor.nix` に置く)
 - Obsidian Headless は NixOS で systemd ユーザーサービスとして常駐させ、`ob sync --continuous` で vault を同期し続ける。詳細は [docs/obsidian-headless.md](docs/obsidian-headless.md) を参照
