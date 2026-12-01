@@ -29,7 +29,7 @@ graph TD
 
 Nix の配布は両 OS とも Determinate Nix で、`modules/darwin/determinate.nix` と `modules/nixos/determinate.nix` が flake input の `determinate` モジュールを import する。FlakeHub の substituter、lazy-trees、並列評価、Determinate Nixd による自動 GC などの最適化と、OS ごとの構成方法は [determinate-nix.md](determinate-nix.md) にまとめている。
 
-nixpkgs の input は FlakeHub の rolling チャンネル (`https://flakehub.com/f/NixOS/nixpkgs/0.1`) を指す。`nix-darwin`、`home-manager`、`agenix`、`neovim`、`nix-index-database`、`secure-enclave-key`、`llm-agents` は `github:` 追従のままにしている。これらは活発に開発されているため、FlakeHub が公開するリリースが rolling nixpkgs より遅れて互換性を失うことがある。
+nixpkgs の input は FlakeHub の rolling チャンネル (`https://flakehub.com/f/NixOS/nixpkgs/0.1`) を指す。`nix-darwin`、`home-manager`、`agenix`、`neovim`、`nix-index-database`、`secure-enclave-key` は `github:` 追従のままにしている。これらは活発に開発されているため、FlakeHub が公開するリリースが rolling nixpkgs より遅れて互換性を失うことがある。Grok は上流 (numtide/llm-agents.nix) が 1.0.x 系のままなので、`pkgs/grok-unified` で unified (2.x) チャネルから直接取得する。
 
 ## hosts/
 
@@ -44,7 +44,7 @@ nixpkgs の input は FlakeHub の rolling チャンネル (`https://flakehub.co
 - `common.nix` は unfree パッケージの許可、タイムゾーン、`my.primaryUser` オプションを定義する
 - `environment.nix` は `environment.shells` に bashInteractive を設定する
 - `fonts.nix` は JetBrainsMono Nerd Font をインストールする
-- `llm-agents.nix` は `inputs.llm-agents` から grok、dsh を引いて systemPackages へ入れる
+- `llm-agents.nix` は `pkgs/grok-unified` を overlay で `pkgs.grok-unified` として公開し、`skills` とともに systemPackages へ入れる
 - `neovim-overlay.nix` は neovim-nightly-overlay を `nixpkgs.overlays` に追加し、`pkgs.neovim-unwrapped` を nightly ビルドに差し替える
 - `tailscale.nix` は tailscaled を有効化する
 - `home-manager.nix` は `isDarwin` に応じて home-manager の darwin / nixos モジュールを import し、`useGlobalPkgs`、`backupFileExtension`、`extraSpecialArgs` と `my.primaryUser` のユーザー割り当てを共通化する。`useUserPackages` は NixOS のときだけ有効にする
@@ -68,6 +68,7 @@ NixOS 固有の設定を責務単位に分割している。
 - `docker.nix` は rootless の `virtualisation.docker` を有効にする。dockerd は systemd のユーザーサービスとして動き、`$XDG_RUNTIME_DIR/docker.sock` で待ち受ける
 - `environment.nix` は mosh-server を非対話の SSH セッションからも使えるように systemPackages へ入れる
 - `networking.nix` は NetworkManager とブリッジ (`br0`) のプロファイル、mosh 用の UDP ポート開放を設定する。Avahi で `nixos.local` を mDNS に公開し、`nssmdns4` で `.local` の名前解決も行う
+- `nix-ld.nix` は `programs.nix-ld` を有効にする。Grok 2.x は起動時に同梱の Node ランタイムを展開して実行するため、既定の stub-ld では動かない
 - `nix.nix` は `nix.settings` (experimental-features、trusted-users) と `nix.optimise.automatic` を設定する。GC は Determinate Nixd が行うため `nix.gc.automatic` は設定しない
 - `openssh.nix` は公開鍵認証のみの SSH サーバーを有効にする
 - `power.nix` は amd-pstate を passive モードにして governor を schedutil にする。schedutil はスケジューラの使用率に応じて周波数を要求するため、軽負荷時の発熱を抑えられる
@@ -114,7 +115,7 @@ Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と b
 | ユーザー | `system.primaryUser` と `/Users/<user>` | uid 1000、isNormalUser、extraGroups | `hosts/` |
 | Git の署名鍵 | `~/.ssh/id_enclave_key` (Secure Enclave) | `~/.ssh/id_ed25519_signing` | `home/darwin/default.nix`、`home/linux/default.nix` |
 | Grok の agent leader | なし | systemd ユーザーサービスで常駐させる | `home/linux/grok-leader.nix` |
-| フォント、シェル、Neovim overlay、llm-agents | 共通 | 共通 | `modules/` 直下 |
+| フォント、シェル、Neovim overlay、Grok | 共通 | 共通 | `modules/` 直下 |
 
 ## CI
 

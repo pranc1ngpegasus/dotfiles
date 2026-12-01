@@ -1,12 +1,34 @@
 # Grok の agent leader を systemd ユーザーサービスで常駐させる
 
-`home/linux/grok-leader.nix` は `grok-leader.service` を定義する。サービスは `inputs.llm-agents` が配布する `grok` を `agent leader --no-exit-on-disconnect --no-auto-update` で起動し、systemd のユーザーサービスとして動かし続ける。ユニットは `default.target` に属するため、ユーザーマネージャが起動すると自動で立ち上がる。
+`home/linux/grok-leader.nix` は `grok-leader.service` を定義する。サービスは `pkgs.grok-unified` が配布する `grok` を `agent leader --no-exit-on-disconnect --no-auto-update` で起動し、systemd のユーザーサービスとして動かし続ける。ユニットは `default.target` に属するため、ユーザーマネージャが起動すると自動で立ち上がる。
+
+`pkgs.grok-unified` は Grok の unified (2.x) ビルドを配布するパッケージで、`pkgs/grok-unified` にある。上流の numtide/llm-agents.nix は 1.0.x 系のままなので、xAI が公開する unified フィード (`https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/`) から直接取得する。同じバイナリを `grok` と `agent` の 2 つの名前で起動し、`argv[0]` で挙動を切り替える。
 
 TUI が起動する leader は最後のクライアントが切断した時点で終了する。そのため複数のクライアントで 1 つの leader を共有できない。`--no-exit-on-disconnect` を渡すと、すべてのクライアントが切断しても leader は動き続ける。
 
-`--no-auto-update` は leader の更新確認を止める。Nix store のバイナリは自身を書き換えられないため、更新は `nixos-rebuild switch` で新しい世代に切り替えて反映する。`llm-agents` のラッパーも `GROK_DISABLE_AUTOUPDATER=1` を設定している。
+`--no-auto-update` は leader の更新確認を止める。Nix store のバイナリは自身を書き換えられないため、更新は `nixos-rebuild switch` で新しい世代に切り替えて反映する。パッケージのラッパーも `GROK_DISABLE_AUTOUPDATER=1` を設定している。
 
 leader は `~/.grok/leader.sock` で待ち受ける。対話的なクライアントが既定で使うパスと同じなので、サービスが動いている間はクライアントがそのまま接続する。
+
+## 同梱 Node ランタイムと nix-ld
+
+Grok 2.x は起動時に同梱の Node ランタイムを `$GROK_HOME/runtime/` へ展開し、それを自分で実行する。この Node は libstdc++ などに動的リンクしており、NixOS の既定のローダ (stub-ld) では起動できない。`modules/nixos/nix-ld.nix` が `programs.nix-ld` を有効にして `/lib64` に nix-ld を置き、`pkgs/grok-unified` のラッパーが `NIX_LD` と `NIX_LD_LIBRARY_PATH` を設定して、サービスや子プロセスへ継承させる。どちらか一方が欠けると leader のデーモンが起動に失敗する。
+
+Grok は起動のたびにランタイムを展開し直すため、ランタイム側のバイナリを Nix のビルドで事前にパッチしておく方法は使えない。ローダと探索パスを環境変数で与えるこの方法では、展開されたバイナリに対してもそのまま効く。
+
+## バージョンを更新する
+
+`pkgs/grok-unified/hashes.json` の `version` と各プラットフォームの `hashes` を更新する。配布物の `agent-host-<version>-<platform>.sha256` がそのまま取得できるので、`nix hash convert --hash-algo sha256 --to sri <hash>` で SRI 形式に直して貼る。
+
+```bash
+version=2.0.6
+for p in linux-x86_64 linux-aarch64 macos-aarch64 macos-x86_64; do
+  hash=$(curl -fsSL "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-$version-$p.sha256" | cut -d' ' -f1)
+  printf '%s %s\n' "$p" "$(nix hash convert --hash-algo sha256 --to sri "$hash")"
+done
+```
+
+最新版は `https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/latest` で確認できる。alpha チャネルを使う場合は `unified` を `unified-alpha` に置き換える。
 
 ## リソースの上限
 
