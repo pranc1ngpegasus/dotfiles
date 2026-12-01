@@ -1,11 +1,10 @@
 {
-  inputs,
   lib,
   pkgs,
   ...
 }:
 let
-  grok = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok;
+  grok = pkgs.grok-unified;
 
   # セッション本体の推論は leader が実行するため、クライアントではなく leader の
   # 環境で env_key を解決できる必要がある。

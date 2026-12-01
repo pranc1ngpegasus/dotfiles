@@ -12,6 +12,7 @@
     ./docker.nix
     ./environment.nix
     ./networking.nix
+    ./nix-ld.nix
     ./nix.nix
     ./openssh.nix
     ./tailscale.nix

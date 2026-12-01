@@ -1,7 +1,15 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 {
+  # home/linux/grok-leader.nix も同じパッケージを参照するため、overlay で
+  # pkgs.grok-unified として公開する。
+  nixpkgs.overlays = [
+    (_final: prev: {
+      grok-unified = prev.callPackage ../pkgs/grok-unified { };
+    })
+  ];
+
   environment.systemPackages = [
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok
     pkgs.skills
+    pkgs.grok-unified
   ];
 }
