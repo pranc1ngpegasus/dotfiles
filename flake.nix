@@ -48,6 +48,8 @@
 
     secure-enclave-key.url = "github:x-ryoppippi/secure-enclave-key";
 
+    llm-agents.url = "github:numtide/llm-agents.nix";
+
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
   };
 
