@@ -63,7 +63,7 @@ sh -c 'rex server start --json'
 
 `nixos-rebuild switch` は home-manager のパッケージを `/etc/profiles/per-user/<user>/bin` に置く。`/etc/pam/environment` の `PATH` にはこのディレクトリが含まれるので、非対話の SSH セッションでも `rex` が見つかる。`rex` が見つからない場合、接続は「rex was not found on ...」というエラーで終わる。
 
-`ssh://` の接続先は `modules/nixos/openssh.nix` の公開鍵認証で通る。このホストが登録しているのは Mac の Secure Enclave にある鍵 1 つだけなので、接続のたびに Mac で鍵の使用を承認する。
+`ssh://` の接続先は `modules/nixos/openssh.nix` の公開鍵認証で通る。このホストが登録しているのは Mac の Secure Enclave にある鍵 1 つだけなので、接続のたびに Mac で鍵の使用を承認する。初回は `ssh nixos.local` を端末で一度実行し、ホスト鍵を `~/.ssh/known_hosts` に入れておく。Rex は SSH をバッチモードで動かすため、ホスト鍵の確認を求められた時点で失敗する。
 
 ## 端末種別
 
