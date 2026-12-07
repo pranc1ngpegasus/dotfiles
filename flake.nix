@@ -8,7 +8,10 @@
     };
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/master";
+      # nix-darwin は nixpkgs と同じリリース系列を使う。`master` は 27.05 を指し、
+      # 26.11 の nixpkgs と組み合わせると評価がエラーになる。nixpkgs を上げるときは
+      # このブランチも揃える。
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -49,6 +52,11 @@
     secure-enclave-key.url = "github:x-ryoppippi/secure-enclave-key";
 
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
   };

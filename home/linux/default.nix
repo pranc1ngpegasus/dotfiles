@@ -3,6 +3,7 @@ _: {
     ../base
     ./docker.nix
     ./grok-leader.nix
+    ./rex.nix
   ];
 
   my = {
