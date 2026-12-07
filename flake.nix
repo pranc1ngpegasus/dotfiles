@@ -8,7 +8,10 @@
     };
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/master";
+      # nix-darwin は nixpkgs と同じリリース系列を使う。`master` は 27.05 を指し、
+      # 26.11 の nixpkgs と組み合わせると評価がエラーになる。nixpkgs を上げるときは
+      # このブランチも揃える。
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
