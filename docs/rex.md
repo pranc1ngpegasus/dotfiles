@@ -29,6 +29,8 @@ Rex のサーバーは個人用、共有用、ログイン用の 3 つに分か�
 
 `systemctl --user` の代わりに `rex server status` で待ち受けとバージョンを確認でき、`rex server stop` でサービスが動かしているサーバーを止められる。`journalctl --user -u rex` で systemd のログを読む。
 
+セッションのシェルはログインシェルとして起動するので、`/etc/profiles/per-user/<user>/bin` を含む通常の `PATH` が入る。`git` や `tmux` のような home-manager のパッケージはセッションの中からそのまま呼べる。
+
 ## ログインしていない間も動かす
 
 ユーザーサービスは通常、ログインセッションが終わると止まる。`users.users.<user>.linger` を有効にすると、ログアウト後もユーザーマネージャが動き続ける。このリポジトリは `modules/nixos/docker.nix` で同じユーザーに linger を有効にしているので、Rex のために追加の設定は要らない。
@@ -53,7 +55,7 @@ rex -S nixos ls
 
 `ssh://` の後にソケットを書かない場合、Rex はリモートの SSH ユーザーの個人用サーバーに接続し、動いていなければ起動する。このホストには `services.rex.enable` でサーバーが常駐しているので、そのサーバーがそのまま使われる。
 
-SSH 接続のたびに、Rex は `ssh` に次のコマンドを渡す。ログインシェルを挟まずに実行されるため、`rex` は非対話シェルの `PATH` か `~/.local/bin` に必要である。
+SSH 接続のたびに、Rex は `ssh` に `sh -c` で包んだコマンドを渡す。プロファイルを読まないため、`rex` は非対話シェルの `PATH` か `~/.local/bin` に必要である。
 
 ```bash
 sh -c 'rex server start --json'
