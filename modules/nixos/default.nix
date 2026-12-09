@@ -6,15 +6,12 @@
     ../home-manager.nix
     ../llm-agents.nix
     ../neovim-overlay.nix
-    ../tailscale.nix
     ./boot.nix
     ./determinate.nix
     ./docker.nix
-    ./environment.nix
     ./networking.nix
     ./nix.nix
     ./openssh.nix
-    ./tailscale.nix
     ./zram.nix
   ];
 }

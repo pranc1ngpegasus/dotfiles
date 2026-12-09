@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 {
   # クリップボードへ書くコマンドは表示サーバーの種類で変わる。X11 では xsel と xclip、
-  # Wayland では wl-clipboard が使える。mosh や SSH で接続しただけのセッションには
+  # Wayland では wl-clipboard が使える。SSH で接続しただけのセッションには
   # 表示サーバーが無く、これらは動かない。その場合のコピーは tmux 自身が OSC 52 を
   # 端末へ送ることで成立するため、ここで入れるのは表示サーバーがあるときに
   # tmux-yank や Neovim が使うコマンドである。
@@ -29,9 +29,9 @@
       bind-key = select-layout even-horizontal
       set-option -ag terminal-overrides ',xterm-256color:RGB'
       # tmux は clipboard 対応と見なした端末にだけコピー内容を OSC 52 で書き出す。
-      # mosh は接続先の TERM を xterm-256color にするので既定のままで送られる。
-      # 接続元の tmux の中から ssh で attach したときは tmux-256color になるため、
-      # その端末にも clipboard を教えておく。
+      # Rex は接続先の TERM を xterm-rex にし、これは xterm* に一致するので既定の
+      # ままで送られる。接続元の tmux の中から ssh で入ったときは tmux-256color に
+      # なるため、その端末にも clipboard を教えておく。
       set-option -ag terminal-features 'tmux-256color:clipboard'
       set-option -g allow-passthrough on
       set-option -g allow-rename on
@@ -51,7 +51,6 @@
       set-option -g status-right "#[fg=#39ffb6,bold] %Y/%m/%d %H:%M "
       set-option -g status-right-length 20
       set-option -g status-style "fg=#444b71,bg=#0f1117"
-      set-option -ag update-environment " LC_TERMINAL"
       set-option -g window-status-current-format " #I:#W "
       set-option -g window-status-current-style "fg=#c6c8d1,bg=#1e2132,bold"
       set-option -g window-status-format " #I:#W "
@@ -61,7 +60,7 @@
       tmuxPlugins.pain-control
       {
         plugin = tmuxPlugins.yank;
-        # tmux-yank は pbcopy や xsel を探してコピー用コマンドに使う。mosh や SSH で
+        # tmux-yank は pbcopy や xsel を探してコピー用コマンドに使う。SSH で
         # 接続したセッションには表示サーバーが無いため、xsel は必ず失敗する。表示
         # サーバーが無いときだけ、tmux の OSC 52 で端末のクリップボードへ書くように
         # 上書きする。yank.tmux はこの option を読んでキーを束縛するので、その実行より

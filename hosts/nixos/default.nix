@@ -12,8 +12,8 @@ in
 
   nixpkgs.hostPlatform = "x86_64-linux";
 
-  # Tailscale や mosh の接続が切断される問題への対策として、Ryzen の deep
-  # c-state (C6 など) を無効化する。
+  # ネットワーク接続が切断される問題への対策として、Ryzen の deep c-state
+  # (C6 など) を無効化する。
   boot.kernelParams = [ "processor.max_cstate=1" ];
 
   # カーネルに溜めさせる dirty ページの上限を下げる。既定の vm.dirty_ratio=20% は
