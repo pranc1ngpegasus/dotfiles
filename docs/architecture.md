@@ -56,6 +56,7 @@ macOS 固有の設定を責務単位に分割している。
 - `environment.nix` は `environment.pathsToLink` に `/Applications` を加える
 - `security.nix` は Application Firewall、Touch ID による sudo 認証、Caps Lock の Control へのリマップを設定する
 - `system-defaults.nix` は `system.defaults.*` (NSGlobalDomain、dock、finder、trackpad、menuExtraClock) を設定する
+- `tailscale.nix` は `services.tailscale` を有効にし、`overrideLocalDns` で MagicDNS に必要なローカル DNS の上書きを行う。Tailnet へのログインは `sudo tailscale up` で行い、認証のための Tailscale キーは管理しない
 
 ### modules/nixos
 

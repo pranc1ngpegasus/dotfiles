@@ -10,5 +10,6 @@
     ./environment.nix
     ./security.nix
     ./system-defaults.nix
+    ./tailscale.nix
   ];
 }
