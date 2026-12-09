@@ -80,11 +80,10 @@ home-manager によるユーザー環境である。
 
 - `options.nix` は `my.ssh.identityFile` と `my.git.signingKey` のオプションを定義する
 - `agenix.nix` は agenix の home-manager モジュールを import し、復号用の age 鍵のパス、関連 CLI パッケージ、`environmentSecrets` の対応表から生成する `age.secrets` と Bash の export 処理を設定する
-- `editor.nix` は Neovim nightly、LSP、プラグイン、エディタ設定を管理する
+- `editor.nix` は Neovim nightly、LSP、プラグイン、エディタ設定を管理する。Linux の端末には表示サーバーも pbcopy も無いため、ヤンクは OSC 52 で端末へ直接送り、貼り付けは直前のヤンクを返す
 - `locale.nix` は `LANG` を設定する
 - `programs.nix` は個別ツールの設定を束ねる。`programs/` には atuin、direnv、fzf、git、nh、ssh と CLI パッケージ一覧を置く
-- `bash.nix` は Bash の設定を管理する。history は atuin が、Ctrl+G / Ctrl+W の fuzzy cd は fzf-tmux が担う
-- `tmux.nix` は Tmux の設定を管理する (prefix は C-q)。`set-clipboard on` と `terminal-features` により、コピーした内容は OSC 52 としてクライアントの端末へ送られる。これを利用して、SSH で接続した表示サーバーの無いセッションでも手元の端末のクリップボードを共有する。Linux には表示サーバーがあるときに tmux-yank と Neovim が使う xsel、xclip、wl-clipboard を導入し、表示サーバーが無いときのコピーは tmux の OSC 52 経由に切り替える。macOS では pbcopy を使う
+- `bash.nix` は Bash の設定を管理する。history は atuin が、Ctrl+G / Ctrl+W の fuzzy cd は fzf が担う
 
 ### home/darwin
 

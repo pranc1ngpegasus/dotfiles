@@ -29,7 +29,7 @@ Rex のサーバーは個人用、共有用、ログイン用の 3 つに分か�
 
 `systemctl --user` の代わりに `rex server status` で待ち受けとバージョンを確認でき、`rex server stop` でサービスが動かしているサーバーを止められる。`journalctl --user -u rex` で systemd のログを読む。
 
-セッションのシェルはログインシェルとして起動するので、`/etc/profiles/per-user/<user>/bin` を含む通常の `PATH` が入る。`git` や `tmux` のような home-manager のパッケージはセッションの中からそのまま呼べる。
+セッションのシェルはログインシェルとして起動するので、`/etc/profiles/per-user/<user>/bin` を含む通常の `PATH` が入る。`git` や `nvim` のような home-manager のパッケージはセッションの中からそのまま呼べる。
 
 ## ログインしていない間も動かす
 
