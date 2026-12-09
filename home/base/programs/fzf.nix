@@ -11,13 +11,5 @@ _: {
     ];
     fileWidget.options = [ "--preview 'head -100 {}'" ];
     historyWidget.command = "";
-
-    tmux = {
-      enableShellIntegration = true;
-      shellIntegrationOptions = [
-        "-d"
-        "40%"
-      ];
-    };
   };
 }

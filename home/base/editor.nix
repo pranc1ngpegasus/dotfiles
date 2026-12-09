@@ -103,6 +103,29 @@
       vim.g.netrw_sizestyle = "H"
       vim.g.netrw_timefmt = "%Y/%m/%d(%a) %H:%M:%S"
 
+      -- Linux 側の Neovim には表示サーバーも pbcopy も無い。この環境で
+      -- 'clipboard' を unnamed にすると、Neovim はクリップボードの手段を
+      -- 見つけられず、ヤンクがどこにも届かない。ヤンクは OSC 52 で端末へ直接送る。
+      -- OSC 52 は書き込み専用なので、貼り付けは直前のヤンクを返す。
+      if vim.fn.has("mac") == 0 then
+        local osc52 = require("vim.ui.clipboard.osc52")
+        vim.g.clipboard = {
+          name = "OSC 52",
+          copy = {
+            ["+"] = osc52.copy("+"),
+            ["*"] = osc52.copy("*"),
+          },
+          paste = {
+            ["+"] = function()
+              return vim.fn.getreg("0", 1, true)
+            end,
+            ["*"] = function()
+              return vim.fn.getreg("0", 1, true)
+            end,
+          },
+        }
+      end
+
       vim.opt.clipboard = "unnamed"
       vim.opt.cmdheight = 0
       vim.opt.cursorcolumn = true

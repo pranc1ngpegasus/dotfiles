@@ -34,7 +34,7 @@ _: {
       ghq() {
         if [[ "$1" == "cd" ]]; then
           local dir
-          dir=$(command ghq list --full-path | fzf-tmux -d 40% --prompt 'ghq> ') \
+          dir=$(command ghq list --full-path | fzf --prompt 'ghq> ') \
             && [[ -n "$dir" ]] && cd "$dir"
         else
           command ghq "$@"
@@ -49,7 +49,7 @@ _: {
               return 1
             fi
             local selection dir
-            selection=$(git worktree list | fzf-tmux -d 40% --prompt 'worktree> ') \
+            selection=$(git worktree list | fzf --prompt 'worktree> ') \
               && dir=''${selection%% *} \
               && [[ -n "$dir" ]] && cd "$dir"
             ;;
