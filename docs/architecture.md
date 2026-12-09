@@ -64,7 +64,7 @@ NixOS 固有の設定を責務単位に分割している。
 - `determinate.nix` は Determinate Nix の NixOS モジュールを import する
 - `boot.nix` は systemd-boot を設定する
 - `docker.nix` は rootless の `virtualisation.docker` を有効にする。dockerd は systemd のユーザーサービスとして動き、`$XDG_RUNTIME_DIR/docker.sock` で待ち受ける
-- `networking.nix` は NetworkManager とブリッジ (`br0`) のプロファイル、ECHONET lite 用の UDP 3610 番の開放を設定する。Avahi で `nixos.local` を mDNS に公開し、`nssmdns4` で `.local` の名前解決も行う
+- `networking.nix` は NetworkManager とブリッジ (`br0`) のプロファイル、ECHONET lite 用の UDP 3610 番の開放を設定する
 - `nix.nix` は `nix.settings` (experimental-features、trusted-users) と `nix.optimise.automatic` を設定する。GC は Determinate Nixd が行うため `nix.gc.automatic` は設定しない
 - `openssh.nix` は公開鍵認証のみの SSH サーバーを有効にする
 - `power.nix` は amd-pstate を passive モードにして governor を schedutil にする。schedutil はスケジューラの使用率に応じて周波数を要求するため、軽負荷時の発熱を抑えられる
@@ -103,7 +103,6 @@ Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と b
 | Nix の設定 | Determinate Nixd に任せる。自動 GC を明示する | `nix.settings` と `nix.optimise.automatic` | `modules/darwin/determinate.nix`、`modules/nixos/nix.nix` |
 | コンテナ | 導入しない | rootless の `virtualisation.docker` を systemd のユーザーサービスとして動かす | `modules/nixos/docker.nix`、`home/linux/docker.nix` |
 | ファイアウォール | Application Firewall で受信を遮断する | ECHONET lite 用に UDP 3610 を開放する | `modules/darwin/security.nix`、`modules/nixos/networking.nix` |
-| ローカル名前解決 | Bonjour が標準で `.local` を解決する | Avahi を有効にして `nixos.local` を公開し、`nssmdns4` で `.local` を解決する | `modules/nixos/networking.nix` |
 | 電源管理 | なし | Ryzen の deep c-state を無効化してネットワークの切断を防ぎ、amd-pstate を passive モードにして schedutil で周波数を制御する | `modules/nixos/power.nix`、`hosts/nixos.nix` |
 | 認証 | Touch ID による sudo、Caps Lock のリマップ | 公開鍵認証のみの SSH | `modules/darwin/security.nix`、`modules/nixos/openssh.nix` |
 | ユーザー | `system.primaryUser` と `/Users/<user>` | uid 1000、isNormalUser、extraGroups | `hosts/` |
