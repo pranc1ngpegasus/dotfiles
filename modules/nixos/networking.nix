@@ -56,12 +56,7 @@ in
 
   networking.firewall = {
     enable = true;
+    # ECHONET lite
     allowedUDPPorts = [ 3610 ];
-    allowedUDPPortRanges = [
-      {
-        from = 60000;
-        to = 61000;
-      }
-    ];
   };
 }

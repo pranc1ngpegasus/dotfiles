@@ -2,7 +2,6 @@
 {
   imports = [
     ../base
-    ./ghostty.nix
     ./nh.nix
     ./secure-enclave-key.nix
   ];

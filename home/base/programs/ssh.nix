@@ -15,13 +15,7 @@ in
         IdentitiesOnly = true;
       }
       // identityFile;
-      "*.tt.ts.net" = {
-        IdentitiesOnly = true;
-        ServerAliveInterval = 60;
-        ServerAliveCountMax = 3;
-      }
-      // identityFile;
-      "100.*" = {
+      "nixos.local" = {
         IdentitiesOnly = true;
         ServerAliveInterval = 60;
         ServerAliveCountMax = 3;

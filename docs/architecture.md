@@ -46,7 +46,6 @@ nixpkgs の input は FlakeHub の rolling チャンネル (`https://flakehub.co
 - `fonts.nix` は JetBrainsMono Nerd Font をインストールする
 - `llm-agents.nix` は `inputs.llm-agents` から grok、dsh を引いて systemPackages へ入れる
 - `neovim-overlay.nix` は neovim-nightly-overlay を `nixpkgs.overlays` に追加し、`pkgs.neovim-unwrapped` を nightly ビルドに差し替える
-- `tailscale.nix` は tailscaled を有効化する
 - `home-manager.nix` は `isDarwin` に応じて home-manager の darwin / nixos モジュールを import し、`useGlobalPkgs`、`backupFileExtension`、`extraSpecialArgs` と `my.primaryUser` のユーザー割り当てを共通化する。`useUserPackages` は NixOS のときだけ有効にする
 
 ### modules/darwin
@@ -57,7 +56,6 @@ macOS 固有の設定を責務単位に分割している。
 - `environment.nix` は `environment.pathsToLink` に `/Applications` を加える
 - `security.nix` は Application Firewall、Touch ID による sudo 認証、Caps Lock の Control へのリマップを設定する
 - `system-defaults.nix` は `system.defaults.*` (NSGlobalDomain、dock、finder、trackpad、menuExtraClock) を設定する
-- `tailscale.nix` は `services.tailscale.overrideLocalDns` を有効にし、MagicDNS に必要なローカル DNS の上書きを行う。Tailnet へのログインは `sudo tailscale up` で行い、認証のための Tailscale キーは管理しない
 
 ### modules/nixos
 
@@ -66,12 +64,10 @@ NixOS 固有の設定を責務単位に分割している。
 - `determinate.nix` は Determinate Nix の NixOS モジュールを import する
 - `boot.nix` は systemd-boot を設定する
 - `docker.nix` は rootless の `virtualisation.docker` を有効にする。dockerd は systemd のユーザーサービスとして動き、`$XDG_RUNTIME_DIR/docker.sock` で待ち受ける
-- `environment.nix` は mosh-server を非対話の SSH セッションからも使えるように systemPackages へ入れる
-- `networking.nix` は NetworkManager とブリッジ (`br0`) のプロファイル、mosh 用の UDP ポート開放を設定する。Avahi で `nixos.local` を mDNS に公開し、`nssmdns4` で `.local` の名前解決も行う
+- `networking.nix` は NetworkManager とブリッジ (`br0`) のプロファイル、ECHONET lite 用の UDP 3610 番の開放を設定する。Avahi で `nixos.local` を mDNS に公開し、`nssmdns4` で `.local` の名前解決も行う
 - `nix.nix` は `nix.settings` (experimental-features、trusted-users) と `nix.optimise.automatic` を設定する。GC は Determinate Nixd が行うため `nix.gc.automatic` は設定しない
 - `openssh.nix` は公開鍵認証のみの SSH サーバーを有効にする
 - `power.nix` は amd-pstate を passive モードにして governor を schedutil にする。schedutil はスケジューラの使用率に応じて周波数を要求するため、軽負荷時の発熱を抑えられる
-- `tailscale.nix` は tailscaled のハングを検知して自動再起動する oneshot サービスと、5 分間隔で実行するタイマーを定義する
 - `zram.nix` はディスクのスワップを持たない構成で、RAM を zstd で圧縮して使う zram スワップを有効にする。上限は RAM の 50% にする
 
 ## home/
@@ -88,11 +84,11 @@ home-manager によるユーザー環境である。
 - `locale.nix` は `LANG` を設定する
 - `programs.nix` は個別ツールの設定を束ねる。`programs/` には atuin、direnv、fzf、git、nh、ssh と CLI パッケージ一覧を置く
 - `bash.nix` は Bash の設定を管理する。history は atuin が、Ctrl+G / Ctrl+W の fuzzy cd は fzf-tmux が担う
-- `tmux.nix` は Tmux の設定を管理する (prefix は C-q)。`set-clipboard on` と `terminal-features` により、コピーした内容は OSC 52 としてクライアントの端末へ送られる。これを利用して、mosh や SSH で接続した表示サーバーの無いセッションでも手元の端末のクリップボードを共有する。Linux には表示サーバーがあるときに tmux-yank と Neovim が使う xsel、xclip、wl-clipboard を導入し、表示サーバーが無いときのコピーは tmux の OSC 52 経由に切り替える。macOS では pbcopy を使う。仕組みの詳細は [tailscale-mosh.md](tailscale-mosh.md) を参照する
+- `tmux.nix` は Tmux の設定を管理する (prefix は C-q)。`set-clipboard on` と `terminal-features` により、コピーした内容は OSC 52 としてクライアントの端末へ送られる。これを利用して、SSH で接続した表示サーバーの無いセッションでも手元の端末のクリップボードを共有する。Linux には表示サーバーがあるときに tmux-yank と Neovim が使う xsel、xclip、wl-clipboard を導入し、表示サーバーが無いときのコピーは tmux の OSC 52 経由に切り替える。macOS では pbcopy を使う
 
 ### home/darwin
 
-macOS 固有の home-manager 設定を置く。`ghostty.nix` は Ghostty の設定を、`secure-enclave-key.nix` は secure-enclave-key の home-manager モジュールを import して Secure Enclave 内の鍵による Git の SSH 署名を行う。`nh.nix` は launchd が `nh clean` の各オプションを個別の引数として渡すように `ProgramArguments` を上書きする。
+macOS 固有の home-manager 設定を置く。`secure-enclave-key.nix` は secure-enclave-key の home-manager モジュールを import して Secure Enclave 内の鍵による Git の SSH 署名を行う。`nh.nix` は launchd が `nh clean` の各オプションを個別の引数として渡すように `ProgramArguments` を上書きする。
 
 ### home/linux
 
@@ -107,7 +103,7 @@ Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と b
 | Nix の配布 | Determinate の nix-darwin モジュール。nix-darwin に nix.conf を管理させない | Determinate の NixOS モジュール。`nix.package` を差し替え、nix.conf を nix.custom.conf へリダイレクトする | `modules/darwin/determinate.nix`、`modules/nixos/determinate.nix` |
 | Nix の設定 | Determinate Nixd に任せる。自動 GC を明示する | `nix.settings` と `nix.optimise.automatic` | `modules/darwin/determinate.nix`、`modules/nixos/nix.nix` |
 | コンテナ | 導入しない | rootless の `virtualisation.docker` を systemd のユーザーサービスとして動かす | `modules/nixos/docker.nix`、`home/linux/docker.nix` |
-| ファイアウォール | Application Firewall で受信を遮断する | mosh 用に UDP 3610 と 60000-61000 を開放する | `modules/darwin/security.nix`、`modules/nixos/networking.nix` |
+| ファイアウォール | Application Firewall で受信を遮断する | ECHONET lite 用に UDP 3610 を開放する | `modules/darwin/security.nix`、`modules/nixos/networking.nix` |
 | ローカル名前解決 | Bonjour が標準で `.local` を解決する | Avahi を有効にして `nixos.local` を公開し、`nssmdns4` で `.local` を解決する | `modules/nixos/networking.nix` |
 | 電源管理 | なし | Ryzen の deep c-state を無効化してネットワークの切断を防ぎ、amd-pstate を passive モードにして schedutil で周波数を制御する | `modules/nixos/power.nix`、`hosts/nixos.nix` |
 | 認証 | Touch ID による sudo、Caps Lock のリマップ | 公開鍵認証のみの SSH | `modules/darwin/security.nix`、`modules/nixos/openssh.nix` |
