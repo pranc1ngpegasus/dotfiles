@@ -6,6 +6,7 @@
     ../home-manager.nix
     ../llm-agents.nix
     ../neovim-overlay.nix
+    ../tailscale.nix
     ./boot.nix
     ./determinate.nix
     ./docker.nix

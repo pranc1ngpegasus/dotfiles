@@ -46,6 +46,7 @@ nixpkgs の input は FlakeHub の rolling チャンネル (`https://flakehub.co
 - `fonts.nix` は JetBrainsMono Nerd Font をインストールする
 - `llm-agents.nix` は `inputs.llm-agents` から grok、dsh を引いて systemPackages へ入れる
 - `neovim-overlay.nix` は neovim-nightly-overlay を `nixpkgs.overlays` に追加し、`pkgs.neovim-unwrapped` を nightly ビルドに差し替える
+- `tailscale.nix` は `services.tailscale` を有効にする。Tailnet へのログインは `sudo tailscale up` で行い、認証のための Tailscale キーは管理しない
 - `home-manager.nix` は `isDarwin` に応じて home-manager の darwin / nixos モジュールを import し、`useGlobalPkgs`、`backupFileExtension`、`extraSpecialArgs` と `my.primaryUser` のユーザー割り当てを共通化する。`useUserPackages` は NixOS のときだけ有効にする
 
 ### modules/darwin
@@ -56,7 +57,7 @@ macOS 固有の設定を責務単位に分割している。
 - `environment.nix` は `environment.pathsToLink` に `/Applications` を加える
 - `security.nix` は Application Firewall、Touch ID による sudo 認証、Caps Lock の Control へのリマップを設定する
 - `system-defaults.nix` は `system.defaults.*` (NSGlobalDomain、dock、finder、trackpad、menuExtraClock) を設定する
-- `tailscale.nix` は `services.tailscale` を有効にし、`overrideLocalDns` で MagicDNS に必要なローカル DNS の上書きを行う。Tailnet へのログインは `sudo tailscale up` で行い、認証のための Tailscale キーは管理しない
+- `tailscale.nix` は `overrideLocalDns` で MagicDNS に必要なローカル DNS の上書きだけを macOS 向けに加える
 
 ### modules/nixos
 
@@ -104,6 +105,7 @@ Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と b
 | Nix の設定 | Determinate Nixd に任せる。自動 GC を明示する | `nix.settings` と `nix.optimise.automatic` | `modules/darwin/determinate.nix`、`modules/nixos/nix.nix` |
 | コンテナ | 導入しない | rootless の `virtualisation.docker` を systemd のユーザーサービスとして動かす | `modules/nixos/docker.nix`、`home/linux/docker.nix` |
 | ファイアウォール | Application Firewall で受信を遮断する | ECHONET lite 用に UDP 3610 を開放する | `modules/darwin/security.nix`、`modules/nixos/networking.nix` |
+| Tailnet | `overrideLocalDns` で MagicDNS 用にローカル DNS を上書きする | ローカル DNS はそのまま使う | `modules/tailscale.nix`、`modules/darwin/tailscale.nix` |
 | 電源管理 | なし | Ryzen の deep c-state を無効化してネットワークの切断を防ぎ、amd-pstate を passive モードにして schedutil で周波数を制御する | `modules/nixos/power.nix`、`hosts/nixos.nix` |
 | 認証 | Touch ID による sudo、Caps Lock のリマップ | 公開鍵認証のみの SSH | `modules/darwin/security.nix`、`modules/nixos/openssh.nix` |
 | ユーザー | `system.primaryUser` と `/Users/<user>` | uid 1000、isNormalUser、extraGroups | `hosts/` |
