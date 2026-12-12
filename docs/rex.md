@@ -37,9 +37,17 @@ Rex のサーバーは個人用、共有用、ログイン用の 3 つに分か�
 
 linger が無効だと、home-manager の activation が切り替えのたびに警告を出す。警告が出たら `loginctl enable-linger` を実行する。
 
+## tailnet から届くようにする
+
+Rex のサーバーは自前の Tailscale ノードを内蔵しており、システムの `tailscaled` を使わない。`home/linux/rex.nix` は `services.rex.tailscale.enable` を有効にしているので、モジュールは ExecStart に `--tailscale` と `--tailscale-hostname rex` を渡す。
+
+tailnet は起動フラグの一部なので、サーバーが再起動しても有効なまま残る。逆に、動いているサーバーに `rex server tailscale on` を実行して有効にした分は、サーバーが止まると失われる。
+
+サーバーは登録済みの識別情報を `~/.local/state/rex/tsnet/` に保存する。最初の 1 回だけサインインが必要で、そのリンクは `rex server status` か `rex server logs` に表示される。2 回目以降の起動は何もしなくてよい。
+
 ## クライアントからの接続
 
-Rex のサーバーは既定で Unix ソケットだけを待ち受ける。別のマシンから使うには SSH 経由で接続する。SSH は既にある鍵を使い、sshd だけがネットワークに口を開けるので、公開するポートを増やさずに済む。
+Rex のサーバーは Unix ソケットのほかに、tailnet が有効なときは HTTPS でも待ち受ける。tailnet の外から使うには SSH 経由で接続する。SSH は既にある鍵を使い、sshd だけがネットワークに口を開けるので、公開するポートを増やさずに済む。
 
 ```bash
 # 接続先の rex が動くことを確認する
@@ -64,6 +72,14 @@ sh -c 'rex server start --json'
 `nixos-rebuild switch` は home-manager のパッケージを `/etc/profiles/per-user/<user>/bin` に置く。`/etc/pam/environment` の `PATH` にはこのディレクトリが含まれるので、非対話の SSH セッションでも `rex` が見つかる。`rex` が見つからない場合、接続は「rex was not found on ...」というエラーで終わる。
 
 `ssh://` の接続先は `modules/nixos/openssh.nix` の公開鍵認証で通る。このホストが登録しているのは Mac の Secure Enclave にある鍵 1 つだけなので、接続のたびに Mac で鍵の使用を承認する。初回は `ssh nixos.local` を端末で一度実行し、ホスト鍵を `~/.ssh/known_hosts` に入れておく。Rex は SSH をバッチモードで動かすため、ホスト鍵の確認を求められた時点で失敗する。
+
+tailnet につながっているマシンなら、SSH を使わずにサーバーのアドレスへ直接接続できる。
+
+```bash
+rex --server rex.tail9103a.ts.net ls
+```
+
+この経路は tailnet の MagicDNS と HTTPS 証明書が有効なときにだけ通る。どちらも Tailscale の管理画面で tailnet ごとに有効にする。
 
 ## 端末種別
 

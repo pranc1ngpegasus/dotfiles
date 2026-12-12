@@ -9,4 +9,8 @@
   # 動かし続けるには linger が要る。これは modules/nixos/docker.nix が同じユーザー
   # に対して有効にしている。
   services.rex.enable = true;
+
+  # tailnet はサーバーの起動フラグなので、再起動しても残る。実行中に
+  # `rex server tailscale on` で有効にした分は、サーバーの停止で失われる。
+  services.rex.tailscale.enable = true;
 }
