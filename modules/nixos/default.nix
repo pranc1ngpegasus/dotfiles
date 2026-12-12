@@ -11,6 +11,7 @@
     ./determinate.nix
     ./docker.nix
     ./grok.nix
+    ./home-manager.nix
     ./networking.nix
     ./nix.nix
     ./openssh.nix

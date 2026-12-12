@@ -37,6 +37,8 @@ Rex のサーバーは個人用、共有用、ログイン用の 3 つに分か�
 
 linger が無効だと、home-manager の activation が切り替えのたびに警告を出す。警告が出たら `loginctl enable-linger` を実行する。
 
+起動時は、ユーザーマネージャが home-manager の activation を待ってから立ち上がる。`modules/nixos/home-manager.nix` が `home-manager-<user>.service` に `Before=user@<uid>.service` を設定しているためで、`rex.service` は現在の generation のユニットから起動し、`--tailscale` が付く。
+
 ## tailnet から届くようにする
 
 Rex のサーバーは自前の Tailscale ノードを内蔵しており、システムの `tailscaled` を使わない。`home/linux/rex.nix` は `services.rex.tailscale.enable` を有効にしているので、モジュールは ExecStart に `--tailscale` と `--tailscale-hostname rex-nixos` を渡す。
