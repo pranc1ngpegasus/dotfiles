@@ -45,7 +45,7 @@ nix fmt
 - コンテナ実行環境は NixOS でのみ rootless の Docker を使う。`modules/nixos/docker.nix` が `virtualisation.docker.rootless` を有効にし、CLI と buildx、compose は `home/linux/docker.nix` で導入する
 - CLI パッケージ一覧は `home/base/programs/packages.nix` に集約している (LSP など editor 用のパッケージは `home/base/editor.nix` に置く)
 - Obsidian Headless は NixOS で systemd ユーザーサービスとして常駐させ、`ob sync --continuous` で vault を同期し続ける。詳細は [docs/obsidian-headless.md](docs/obsidian-headless.md) を参照
-- Grok の agent leader は NixOS で systemd ユーザーサービスとして常駐させ、`--no-exit-on-disconnect` と `--no-auto-update` を付けて起動する。詳細は [docs/grok-leader.md](docs/grok-leader.md) を参照
+- Grok の agent leader は NixOS で systemd ユーザーサービスとして常駐させ、`--no-exit-on-disconnect` と `--no-auto-update` を付けて起動する。`/etc/grok/managed_config.toml` でクライアントを `use_leader = true`、`worktree_type = "linked"`、`auto_update = false` に揃える。詳細は [docs/grok-leader.md](docs/grok-leader.md) を参照
 - Rex は home-manager のモジュールで導入し、個人用のサーバーを systemd ユーザーサービスとして常駐させる。クライアントは SSH 経由で接続する。詳細は [docs/rex.md](docs/rex.md) を参照
 - Nix コードのフォーマットには nixfmt を使用している
 

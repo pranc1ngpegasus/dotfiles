@@ -10,6 +10,7 @@
     ./boot.nix
     ./determinate.nix
     ./docker.nix
+    ./grok.nix
     ./networking.nix
     ./nix.nix
     ./openssh.nix

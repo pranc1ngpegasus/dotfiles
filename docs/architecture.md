@@ -66,6 +66,7 @@ NixOS 固有の設定を責務単位に分割している。
 - `determinate.nix` は Determinate Nix の NixOS モジュールを import する
 - `boot.nix` は systemd-boot を設定する
 - `docker.nix` は rootless の `virtualisation.docker` を有効にする。dockerd は systemd のユーザーサービスとして動き、`$XDG_RUNTIME_DIR/docker.sock` で待ち受ける
+- `grok.nix` は `/etc/grok/managed_config.toml` を書き、Grok のクライアントに leader への接続、linked worktree、自動更新の無効化を既定値として与える。詳細は [grok-leader.md](grok-leader.md) を参照する
 - `networking.nix` は NetworkManager とブリッジ (`br0`) のプロファイル、ECHONET lite 用の UDP 3610 番の開放を設定する
 - `nix.nix` は `nix.settings` (experimental-features、trusted-users) と `nix.optimise.automatic` を設定する。GC は Determinate Nixd が行うため `nix.gc.automatic` は設定しない
 - `openssh.nix` は公開鍵認証のみの SSH サーバーを有効にする
@@ -110,7 +111,7 @@ Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と b
 | 認証 | Touch ID による sudo、Caps Lock のリマップ | 公開鍵認証のみの SSH | `modules/darwin/security.nix`、`modules/nixos/openssh.nix` |
 | ユーザー | `system.primaryUser` と `/Users/<user>` | uid 1000、isNormalUser、extraGroups | `hosts/` |
 | Git の署名鍵 | `~/.ssh/id_enclave_key` (Secure Enclave) | `~/.ssh/id_ed25519_signing` | `home/darwin/default.nix`、`home/linux/default.nix` |
-| Grok の agent leader | なし | systemd ユーザーサービスで常駐させる | `home/linux/grok-leader.nix` |
+| Grok の agent leader | なし | systemd ユーザーサービスで常駐させ、クライアントは `use_leader = true` で接続する | `home/linux/grok-leader.nix`、`modules/nixos/grok.nix` |
 | Rex | なし | home-manager のモジュールで導入し、tailnet のノードを有効にした個人用サーバーを systemd ユーザーサービスで常駐させる | `home/linux/rex.nix` |
 | フォント、シェル、Neovim overlay、llm-agents | 共通 | 共通 | `modules/` 直下 |
 
