@@ -93,7 +93,7 @@ macOS 固有の home-manager 設定を置く。`secure-enclave-key.nix` は secu
 
 ### home/linux
 
-Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と buildx、compose を導入し、ログインシェルを経由しない対話シェルにも `DOCKER_HOST` を張る。`grok-leader.nix` は Grok の agent leader を systemd ユーザーサービスとして動かし続ける。`rex.nix` は `inputs.rex` の home-manager モジュールを import し、個人用の Rex サーバーを systemd ユーザーサービスとして常駐させる。設定の詳細は [rex.md](rex.md) を参照する。
+Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と buildx、compose を導入し、ログインシェルを経由しない対話シェルにも `DOCKER_HOST` を張る。`grok-leader.nix` は Grok の agent leader を systemd ユーザーサービスとして動かし続ける。`rex.nix` は `inputs.rex` の home-manager モジュールを import し、tailnet のノードを有効にした個人用の Rex サーバーを systemd ユーザーサービスとして常駐させる。設定の詳細は [rex.md](rex.md) を参照する。
 
 ## OS ごとの差異
 
@@ -111,7 +111,7 @@ Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と b
 | ユーザー | `system.primaryUser` と `/Users/<user>` | uid 1000、isNormalUser、extraGroups | `hosts/` |
 | Git の署名鍵 | `~/.ssh/id_enclave_key` (Secure Enclave) | `~/.ssh/id_ed25519_signing` | `home/darwin/default.nix`、`home/linux/default.nix` |
 | Grok の agent leader | なし | systemd ユーザーサービスで常駐させる | `home/linux/grok-leader.nix` |
-| Rex | なし | home-manager のモジュールで導入し、個人用サーバーを systemd ユーザーサービスで常駐させる | `home/linux/rex.nix` |
+| Rex | なし | home-manager のモジュールで導入し、tailnet のノードを有効にした個人用サーバーを systemd ユーザーサービスで常駐させる | `home/linux/rex.nix` |
 | フォント、シェル、Neovim overlay、llm-agents | 共通 | 共通 | `modules/` 直下 |
 
 ## CI
