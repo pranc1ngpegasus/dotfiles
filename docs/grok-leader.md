@@ -8,6 +8,25 @@ TUI が起動する leader は最後のクライアントが切断した時点�
 
 leader は `~/.grok/leader.sock` で待ち受ける。対話的なクライアントが既定で使うパスと同じなので、サービスが動いている間はクライアントがそのまま接続する。
 
+## クライアントの既定値
+
+`modules/nixos/grok.nix` は `/etc/grok/managed_config.toml` を書き、Grok のクライアントに次の既定値を与える。
+
+```toml
+[cli]
+use_leader = true
+worktree_type = "linked"
+auto_update = false
+```
+
+`use_leader = true` を指定すると、素の `grok` が自分の agent を起動せずにサービスの leader へ接続する。セッションの推論は leader のプロセスで走るため、TUI を閉じてもターンが続き、同時に開いたクライアントは 1 つの leader を共有する。
+
+`worktree_type = "linked"` は `-w` で作る worktree を git の linked worktree にする。`standalone` はリポジトリを丸ごとコピーするのに対し、linked は `.git` を元のリポジトリへ向けるだけなので、作成が速く容量も増えない。
+
+`auto_update = false` はクライアントの更新確認を止める。バイナリは Nix store にあるため、更新は `nixos-rebuild switch` で行う。
+
+置き場所に `~/.grok/config.toml` を選ばないのは、Grok がそのファイルを `/settings` の保存先として書き換えるためである。`managed_config.toml` のうち `~/.grok` 側のコピーは起動時の同期で消えるので、ツールが触らない `/etc/grok` に置く。
+
 ## リソースの上限
 
 leader はセッションの推論とサブエージェントの実行を抱えるため、ほかのユーザーサービスより大きなメモリを使う。そこでサービスは既定の `app.slice` ではなく、専用の `grok-leader.slice` の中で動かす。スライスを分けると、leader とその子プロセスのメモリとタスクがほかのユーザーサービスと混ざらずに計上され、上限も leader だけに掛かる。leader が暴走しても、同じスライスにいるプロセスだけが影響を受ける。
@@ -28,7 +47,7 @@ leader はセッションの推論とサブエージェントの実行を抱え�
 
 `systemctl --user status grok-leader` でサービスの状態を確認し、`journalctl --user -u grok-leader` で systemd のログを読む。`grok leader list` は起動中の leader を一覧し、`grok leader info` は leader の情報を表示する。
 
-`systemctl --user stop grok-leader` でサービスを止めると、次に leader を必要としたクライアントが自分の leader を起動する。その leader は最後のクライアントが切断したときに終了するので、サービスを入れる前の挙動に戻る。
+`systemctl --user stop grok-leader` でサービスを止めると、次に leader を必要としたクライアントが自分の leader を起動する。`use_leader = true` を指定していても、サービスが応答しなければクライアントは leader の起動にフォールバックする。
 
 サービスを入れる前にクライアントが起動した leader が `~/.grok/leader.sock` を保持していると、サービスはソケットを取れずに再起動を繰り返す。その場合は `systemctl --user stop grok-leader`、`grok leader kill`、`systemctl --user start grok-leader` の順に実行する。
 
