@@ -72,6 +72,7 @@ NixOS 固有の設定を責務単位に分割している。
 - `nix.nix` は `nix.settings` (experimental-features、trusted-users) と `nix.optimise.automatic` を設定する。GC は Determinate Nixd が行うため `nix.gc.automatic` は設定しない
 - `openssh.nix` は公開鍵認証のみの SSH サーバーを有効にする
 - `power.nix` は amd-pstate を passive モードにして governor を schedutil にする。schedutil はスケジューラの使用率に応じて周波数を要求するため、軽負荷時の発熱を抑えられる
+- `tailscale.nix` は Tailscale の UDP 41641 番を開放し、IPv6 の一時アドレスを無効にする。どちらも同一 LAN 上のピアとの直通を維持するために要る
 - `zram.nix` はディスクのスワップを持たない構成で、RAM を zstd で圧縮して使う zram スワップを有効にする。上限は RAM の 50% にする
 
 ## home/
@@ -106,8 +107,8 @@ Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と b
 | Nix の配布 | Determinate の nix-darwin モジュール。nix-darwin に nix.conf を管理させない | Determinate の NixOS モジュール。`nix.package` を差し替え、nix.conf を nix.custom.conf へリダイレクトする | `modules/darwin/determinate.nix`、`modules/nixos/determinate.nix` |
 | Nix の設定 | Determinate Nixd に任せる。自動 GC を明示する | `nix.settings` と `nix.optimise.automatic` | `modules/darwin/determinate.nix`、`modules/nixos/nix.nix` |
 | コンテナ | 導入しない | rootless の `virtualisation.docker` を systemd のユーザーサービスとして動かす | `modules/nixos/docker.nix`、`home/linux/docker.nix` |
-| ファイアウォール | Application Firewall で受信を遮断する | ECHONET lite 用に UDP 3610 を開放する | `modules/darwin/security.nix`、`modules/nixos/networking.nix` |
-| Tailnet | `overrideLocalDns` で MagicDNS 用にローカル DNS を上書きする | ローカル DNS はそのまま使う | `modules/tailscale.nix`、`modules/darwin/tailscale.nix` |
+| ファイアウォール | Application Firewall で受信を遮断する | ECHONET lite 用に UDP 3610 を、Tailscale 用に UDP 41641 を開放する | `modules/darwin/security.nix`、`modules/nixos/networking.nix`、`modules/nixos/tailscale.nix` |
+| Tailnet | `overrideLocalDns` で MagicDNS 用にローカル DNS を上書きする | ローカル DNS はそのまま使い、UDP 41641 を開放して IPv6 の一時アドレスを止める | `modules/tailscale.nix`、`modules/darwin/tailscale.nix`、`modules/nixos/tailscale.nix` |
 | 電源管理 | なし | Ryzen の deep c-state を無効化してネットワークの切断を防ぎ、amd-pstate を passive モードにして schedutil で周波数を制御する | `modules/nixos/power.nix`、`hosts/nixos.nix` |
 | 認証 | Touch ID による sudo、Caps Lock のリマップ | 公開鍵認証のみの SSH | `modules/darwin/security.nix`、`modules/nixos/openssh.nix` |
 | ユーザー | `system.primaryUser` と `/Users/<user>` | uid 1000、isNormalUser、extraGroups | `hosts/` |
