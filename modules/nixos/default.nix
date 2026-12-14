@@ -16,6 +16,7 @@
     ./nix.nix
     ./openssh.nix
     ./tailscale.nix
+    ./tmp.nix
     ./zram.nix
   ];
 }
