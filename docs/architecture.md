@@ -53,7 +53,7 @@ nixpkgs の input は FlakeHub の rolling チャンネル (`https://flakehub.co
 
 macOS 固有の設定を責務単位に分割している。
 
-- `determinate.nix` は Determinate Nix の nix-darwin モジュールを import し、自動 GC の方針を宣言する
+- `determinate.nix` は Determinate Nix の nix-darwin モジュールを import し、`determinateNix.enable = true` で有効にして自動 GC の方針を宣言する
 - `environment.nix` は `environment.pathsToLink` に `/Applications` を加える
 - `security.nix` は Application Firewall、Touch ID による sudo 認証、Caps Lock の Control へのリマップを設定する
 - `system-defaults.nix` は `system.defaults.*` (NSGlobalDomain、dock、finder、trackpad、menuExtraClock) を設定する
@@ -104,7 +104,7 @@ Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と b
 
 | 関心 | macOS | NixOS | 置き場所 |
 | --- | --- | --- | --- |
-| Nix の配布 | Determinate の nix-darwin モジュール。nix-darwin に nix.conf を管理させない | Determinate の NixOS モジュール。`nix.package` を差し替え、nix.conf を nix.custom.conf へリダイレクトする | `modules/darwin/determinate.nix`、`modules/nixos/determinate.nix` |
+| Nix の配布 | Determinate の nix-darwin モジュールを `determinateNix.enable = true` で有効にする。nix-darwin に nix.conf を管理させない | Determinate の NixOS モジュール。`nix.package` を差し替え、nix.conf を nix.custom.conf へリダイレクトする | `modules/darwin/determinate.nix`、`modules/nixos/determinate.nix` |
 | Nix の設定 | Determinate Nixd に任せる。自動 GC を明示する | `nix.settings` と `nix.optimise.automatic` | `modules/darwin/determinate.nix`、`modules/nixos/nix.nix` |
 | コンテナ | 導入しない | rootless の `virtualisation.docker` を systemd のユーザーサービスとして動かす | `modules/nixos/docker.nix`、`home/linux/docker.nix` |
 | ファイアウォール | Application Firewall で受信を遮断する | ECHONET lite 用に UDP 3610 を、Tailscale 用に UDP 41641 を開放する | `modules/darwin/security.nix`、`modules/nixos/networking.nix`、`modules/nixos/tailscale.nix` |
