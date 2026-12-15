@@ -117,10 +117,12 @@
           },
           paste = {
             ["+"] = function()
-              return vim.fn.getreg("0", 1, true)
+              -- 行単位や矩形選択のヤンクを保つため、行の一覧に加えて regtype も返す。
+              -- 行の一覧だけを返すと文字単位の貼り付けとして扱われ、行がずれる。
+              return { vim.fn.getreg("0", 1, true), vim.fn.getregtype("0") }
             end,
             ["*"] = function()
-              return vim.fn.getreg("0", 1, true)
+              return { vim.fn.getreg("0", 1, true), vim.fn.getregtype("0") }
             end,
           },
         }
