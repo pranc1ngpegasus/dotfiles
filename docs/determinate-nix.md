@@ -28,7 +28,7 @@ Determinate Nix はインストール時に `/etc/nix/nix.conf` を生成し、�
 
 ## macOS での構成
 
-`modules/darwin/determinate.nix` が `inputs.determinate.darwinModules.default` を import する。macOS では Determinate Nix を OS 側のインストーラが管理しており、nix-darwin が `/etc/nix/nix.conf` を書くと衝突する。このモジュールは次のことを行う。
+`modules/darwin/determinate.nix` が `inputs.determinate.darwinModules.default` を import し、`determinateNix.enable = true` で Determinate Nix のモジュールを明示的に有効にする。macOS では Determinate Nix を OS 側のインストーラが管理しており、nix-darwin が `/etc/nix/nix.conf` を書くと衝突する。有効にしたモジュールは次のことを行う。
 
 - `nix.enable = lib.mkForce false` を設定し、nix-darwin に nix.conf を管理させない
 - `determinateNix.customSettings` を `/etc/nix/nix.custom.conf` へ書き出す
