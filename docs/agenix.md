@@ -63,6 +63,10 @@ environmentSecrets = {
 
 この対応表から `age.secrets` と Bash の export 処理を生成するため、環境変数を追加するときは1行を追加すればよい。利用するプログラムが secret ファイルのパスを直接受け取れる場合は、環境変数ではなく `config.age.secrets.<name>.path` を渡す方が公開範囲を狭くできる。
 
+NixOS のシステムサービスへ渡す秘密情報は、`modules/nixos/agenix.nix` の `age.secrets` に追加する。復号したファイルは `/run/agenix/<name>` に 0400 で置かれ、利用するモジュールから `config.age.secrets.<name>.path` で参照できる。
+
+Wi-Fi の PSK は `secrets/wifi-psk.age` に保存する。`networking.networkmanager.ensureProfiles.environmentFiles` が systemd の `EnvironmentFile` として直接読むため、ファイルの中身は `WIFI_PSK=<PSK>` の形式にする。`modules/nixos/networking.nix` のプロファイルは `psk = "$WIFI_PSK";` と書き、activation 時に envsubst が環境変数の値へ展開する。
+
 復号内容を `builtins.readFile` で読み込むと平文が Nix store に残るため、使用しない。
 
 公開鍵を変更した場合は、秘密鍵を明示して全ファイルを再暗号化する。
@@ -76,4 +80,4 @@ agenix --rekey -i ~/.config/agenix/age.agekey
 
 ユーザー単位の秘密情報は、`home/base/agenix.nix` が home-manager の agenix モジュールで両 OS とも復号する。復号鍵はどちらも `~/.config/agenix/age.agekey` である。
 
-システムの agenix はどちらの OS にも置いていない。root 権限で読む秘密情報が必要になったら、`modules/nixos/agenix.nix` で `inputs.agenix.nixosModules.default` を import し、`age.secrets` を宣言する。
+NixOS のシステムサービスが読む秘密情報は、`modules/nixos/agenix.nix` が agenix の NixOS モジュールで復号する。復号鍵は home-manager と同じ `~/.config/agenix/age.agekey` を使う。macOS にはシステムの agenix を置いていない。

@@ -7,4 +7,7 @@ in
     m4macbookair
     nixos
   ];
+  "wifi-psk.age".publicKeys = [
+    nixos
+  ];
 }

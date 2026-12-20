@@ -63,12 +63,13 @@ macOS 固有の設定を責務単位に分割している。
 
 NixOS 固有の設定を責務単位に分割している。
 
+- `agenix.nix` は agenix の NixOS モジュールを import し、システムサービスの秘密情報を `~/.config/agenix/age.agekey` で復号する
 - `determinate.nix` は Determinate Nix の NixOS モジュールを import する
 - `boot.nix` は systemd-boot を設定する
 - `docker.nix` は rootless の `virtualisation.docker` を有効にする。dockerd は systemd のユーザーサービスとして動き、`$XDG_RUNTIME_DIR/docker.sock` で待ち受ける
 - `grok.nix` は `/etc/grok/managed_config.toml` を書き、Grok のクライアントに leader への接続、linked worktree、自動更新の無効化を既定値として与える。詳細は [grok-leader.md](grok-leader.md) を参照する
 - `home-manager.nix` は home-manager の activation をユーザーマネージャより先に走らせる。activation が `~/.config/systemd/user` のリンクを新しい generation に向け直すより前にユーザーマネージャがユニットを読むと、起動時は前の generation のユニットが動くためである
-- `networking.nix` は NetworkManager とブリッジ (`br0`) のプロファイル、ECHONET lite 用の UDP 3610 番の開放を設定する
+- `networking.nix` は NetworkManager とブリッジ (`br0`) と Wi-Fi (`Starlink`) のプロファイル、ECHONET lite 用の UDP 3610 番の開放を設定する。Wi-Fi の PSK は agenix で復号した値を `environmentFiles` から環境変数として渡す
 - `nix.nix` は `nix.settings` (experimental-features、trusted-users) と `nix.optimise.automatic` を設定する。GC は Determinate Nixd が行うため `nix.gc.automatic` は設定しない
 - `openssh.nix` は公開鍵認証のみの SSH サーバーを有効にする
 - `power.nix` は amd-pstate を passive モードにして governor を schedutil にする。schedutil はスケジューラの使用率に応じて周波数を要求するため、軽負荷時の発熱を抑えられる
