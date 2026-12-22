@@ -12,7 +12,6 @@ let
   startLeader = pkgs.writeShellScript "grok-leader" ''
     set -euo pipefail
     export OLLAMA_API_KEY="$(< "$XDG_RUNTIME_DIR/agenix/ollama-api-key")"
-    export FIREWORKS_API_KEY="$(< "$XDG_RUNTIME_DIR/agenix/fireworks-api-key")"
     exec ${lib.getExe grok} agent leader --no-exit-on-disconnect --no-auto-update
   '';
 in
