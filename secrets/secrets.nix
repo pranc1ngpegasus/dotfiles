@@ -10,7 +10,4 @@ in
   "wifi-psk.age".publicKeys = [
     nixos
   ];
-  "fireworks-api-key.age".publicKeys = [
-    nixos
-  ];
 }

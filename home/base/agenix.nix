@@ -8,7 +8,6 @@
 let
   environmentSecrets = {
     OLLAMA_API_KEY = ../../secrets/ollama-api-key.age;
-    FIREWORKS_API_KEY = ../../secrets/fireworks-api-key.age;
   };
   environmentSecretNames = builtins.attrNames environmentSecrets;
   secretName = file: lib.removeSuffix ".age" (builtins.baseNameOf file);
