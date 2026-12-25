@@ -5,6 +5,7 @@ _: {
     ./agent-browser.nix
     ./editor.nix
     ./locale.nix
+    ./pi-swarm.nix
     ./programs.nix
     ./bash.nix
   ];

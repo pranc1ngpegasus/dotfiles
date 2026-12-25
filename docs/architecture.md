@@ -88,6 +88,7 @@ home-manager によるユーザー環境である。
 - `agenix.nix` は agenix の home-manager モジュールを import し、復号用の age 鍵のパス、関連 CLI パッケージ、`environmentSecrets` の対応表から生成する `age.secrets` と Bash の export 処理を設定する
 - `editor.nix` は Neovim nightly、LSP、プラグイン、エディタ設定を管理する。Linux の端末には表示サーバーも pbcopy も無いため、ヤンクは OSC 52 で端末へ直接送り、貼り付けは直前のヤンクを返す
 - `locale.nix` は `LANG` を設定する
+- `pi-swarm.nix` は flake input の `inputs.pi-swarm` を `~/.pi/agent/extensions/pi-swarm` にリンクし、Pi の `/swarm` コマンドを使えるようにする
 - `programs.nix` は個別ツールの設定を束ねる。`programs/` には atuin、direnv、fzf、git、nh、ssh と CLI パッケージ一覧を置く
 - `bash.nix` は Bash の設定を管理する。history は atuin が、Ctrl+G / Ctrl+W の fuzzy cd は fzf が担う
 

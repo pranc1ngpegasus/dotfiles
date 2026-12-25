@@ -544,6 +544,22 @@
         "type": "github"
       }
     },
+    "pi-swarm": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797604101,
+        "narHash": "sha256-vT1bF5sBnD6ZJqBsYdbjrx5oWlGf+SyuvWyOrajH1vo=",
+        "owner": "huggingface",
+        "repo": "pi-swarm",
+        "rev": "1159f9b546a7af901d20787f75e3ccb56f9a7dbe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "huggingface",
+        "repo": "pi-swarm",
+        "type": "github"
+      }
+    },
     "rex": {
       "inputs": {
         "nixpkgs": [
@@ -573,6 +589,7 @@
         "nix-darwin": "nix-darwin",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_4",
+        "pi-swarm": "pi-swarm",
         "rex": "rex",
         "secure-enclave-key": "secure-enclave-key",
         "treefmt-nix": "treefmt-nix"
