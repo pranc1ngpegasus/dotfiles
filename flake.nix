@@ -62,6 +62,11 @@
       flake = false;
     };
 
+    noodle = {
+      url = "github:poteto/noodle";
+      flake = false;
+    };
+
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
   };
 
@@ -107,6 +112,8 @@
       };
 
       perSystem = { config, pkgs, ... }: {
+        packages.noodle = pkgs.callPackage ./pkgs/noodle.nix { src = inputs.noodle; };
+
         devShells.default = pkgs.mkShellNoCC {
           inputsFrom = [ config.pre-commit.devShell ];
         };

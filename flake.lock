@@ -544,6 +544,22 @@
         "type": "github"
       }
     },
+    "noodle": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1773906063,
+        "narHash": "sha256-V3IFt7lj4OrsDZVHO5yVWZ2+QrMG569EmKORSSxE5ZY=",
+        "owner": "poteto",
+        "repo": "noodle",
+        "rev": "82d2921c52370f23f29086de81ccfb600939c037",
+        "type": "github"
+      },
+      "original": {
+        "owner": "poteto",
+        "repo": "noodle",
+        "type": "github"
+      }
+    },
     "pi-swarm": {
       "flake": false,
       "locked": {
@@ -589,6 +605,7 @@
         "nix-darwin": "nix-darwin",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_4",
+        "noodle": "noodle",
         "pi-swarm": "pi-swarm",
         "rex": "rex",
         "secure-enclave-key": "secure-enclave-key",
