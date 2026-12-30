@@ -89,6 +89,7 @@ home-manager によるユーザー環境である。
 - `editor.nix` は Neovim nightly、LSP、プラグイン、エディタ設定を管理する。Linux の端末には表示サーバーも pbcopy も無いため、ヤンクは OSC 52 で端末へ直接送り、貼り付けは直前のヤンクを返す
 - `locale.nix` は `LANG` を設定する
 - `pi-swarm.nix` は flake input の `inputs.pi-swarm` を `~/.pi/agent/extensions/pi-swarm` にリンクし、Pi の `/swarm` コマンドを使えるようにする
+- `noodle.nix` は flake input の `inputs.noodle` を `pkgs/noodle.nix` でビルドし、`noodle` コマンドをインストールする。`pkgs/noodle.nix` は pnpm で UI をビルドして Go のソースに配置してからビルドするため、バイナリには UI が埋め込まれる
 - `programs.nix` は個別ツールの設定を束ねる。`programs/` には atuin、direnv、fzf、git、nh、ssh と CLI パッケージ一覧を置く
 - `bash.nix` は Bash の設定を管理する。history は atuin が、Ctrl+G / Ctrl+W の fuzzy cd は fzf が担う
 
