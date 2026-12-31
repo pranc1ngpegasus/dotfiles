@@ -41,7 +41,7 @@ linger が無効だと、home-manager の activation が切り替えのたびに
 
 ## tailnet から届くようにする
 
-Rex のサーバーは自前の Tailscale ノードを内蔵しており、システムの `tailscaled` を使わない。`home/linux/rex.nix` は `services.rex.tailscale.enable` を有効にしているので、モジュールは ExecStart に `--tailscale` と `--tailscale-hostname rex-nixos` を渡す。
+Rex のサーバーは自前の Tailscale ノードを内蔵しており、システムの `tailscaled` を使わない。`home/linux/rex.nix` は `services.rex.tailscale.enable` を有効にしているので、モジュールは ExecStart に `--tailscale` と `--tailscale-hostname rex-nixos` を渡す。内蔵ノードは起動のたびに UDP ポートを選び直す。`modules/nixos/tailscale.nix` は、待ち受け中の UDP ソケットへ届いたパケットをファイアウォールで通す。これがないと、同一 LAN 上のピアからの disco ping が落ち、直通の代わりに DERP 中継へ倒れやすい。
 
 tailnet は起動フラグの一部なので、サーバーが再起動しても有効なまま残る。逆に、動いているサーバーに `rex server tailscale on` を実行して有効にした分は、サーバーが止まると失われる。
 
