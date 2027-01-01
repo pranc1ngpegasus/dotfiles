@@ -3,6 +3,10 @@ let
   nixos = "age1p3g3fmjvt8p87pfg3mnzpw7z88g7c64kgw8y65uf5mcsvufs8gas2cr8kh";
 in
 {
+  "grok-acp-secret.age".publicKeys = [
+    m4macbookair
+    nixos
+  ];
   "ollama-api-key.age".publicKeys = [
     m4macbookair
     nixos

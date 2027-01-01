@@ -47,6 +47,7 @@ nix fmt
 - CLI パッケージ一覧は `home/base/programs/packages.nix` に集約している (LSP など editor 用のパッケージは `home/base/editor.nix` に置く)
 - Obsidian Headless は NixOS で systemd ユーザーサービスとして常駐させ、`ob sync --continuous` で vault を同期し続ける。詳細は [docs/obsidian-headless.md](docs/obsidian-headless.md) を参照
 - Grok の agent leader は NixOS で systemd ユーザーサービスとして常駐させ、`--no-exit-on-disconnect` と `--no-auto-update` を付けて起動する。`/etc/grok/managed_config.toml` でクライアントを `use_leader = true`、`worktree_type = "linked"`、`auto_update = false` に揃える。詳細は [docs/grok-leader.md](docs/grok-leader.md) を参照
+- Grok の ACP WebSocket サーバーは NixOS で systemd ユーザーサービスとして常駐させ、`grok agent --no-leader serve --bind 127.0.0.1:2419` で待ち受ける。接続トークンは agenix の `secrets/grok-acp-secret.age` に置き、Tailscale Serve が tailnet の HTTPS 443 番から loopback の 2419 番へ転送する。詳細は [docs/grok-acp.md](docs/grok-acp.md) を参照
 - Rex は home-manager のモジュールで導入し、個人用のサーバーを systemd ユーザーサービスとして常駐させる。クライアントは SSH 経由で接続する。詳細は [docs/rex.md](docs/rex.md) を参照
 - Pi の拡張機能 pi-swarm は flake input で取得し、home-manager が `~/.pi/agent/extensions/pi-swarm` へリンクする
 - Nix コードのフォーマットには nixfmt を使用している

@@ -73,7 +73,7 @@ NixOS 固有の設定を責務単位に分割している。
 - `nix.nix` は `nix.settings` (experimental-features、trusted-users) と `nix.optimise.automatic` を設定する。GC は Determinate Nixd が行うため `nix.gc.automatic` は設定しない
 - `openssh.nix` は公開鍵認証のみの SSH サーバーを有効にする
 - `power.nix` は amd-pstate を passive モードにして governor を schedutil にする。schedutil はスケジューラの使用率に応じて周波数を要求するため、軽負荷時の発熱を抑えられる
-- `tailscale.nix` は Tailscale の UDP 41641 番を開放し、待ち受け中の UDP ソケットへの受信を許し、IPv6 の一時アドレスを無効にする。Rex の内蔵 Tailscale は起動ごとにポートを変えるので、41641 番だけでは同一 LAN 上の直通を維持できない
+- `tailscale.nix` は Tailscale の UDP 41641 番を開放し、待ち受け中の UDP ソケットへの受信を許し、IPv6 の一時アドレスを無効にする。Rex の内蔵 Tailscale は起動ごとにポートを変えるので、41641 番だけでは同一 LAN 上の直通を維持できない。Tailscale Serve で Grok の ACP WebSocket サーバーを tailnet の HTTPS 443 番に公開し、`tailscale0` の TCP 443 番を開放する。詳細は [grok-acp.md](grok-acp.md) を参照する
 - `zram.nix` はディスクのスワップを持たない構成で、RAM を zstd で圧縮して使う zram スワップを有効にする。上限は RAM の 50% にする
 
 ## home/
@@ -98,7 +98,7 @@ macOS 固有の home-manager 設定を置く。`secure-enclave-key.nix` は secu
 
 ### home/linux
 
-Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と buildx、compose を導入し、ログインシェルを経由しない対話シェルにも `DOCKER_HOST` を張る。`grok-leader.nix` は Grok の agent leader を systemd ユーザーサービスとして動かし続ける。`rex.nix` は `inputs.rex` の home-manager モジュールを import し、tailnet のノードを有効にした個人用の Rex サーバーを systemd ユーザーサービスとして常駐させる。設定の詳細は [rex.md](rex.md) を参照する。
+Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と buildx、compose を導入し、ログインシェルを経由しない対話シェルにも `DOCKER_HOST` を張る。`grok-leader.nix` は Grok の agent leader を systemd ユーザーサービスとして動かし続ける。`grok-acp.nix` は Grok の ACP WebSocket サーバーを systemd ユーザーサービスとして常駐させ、接続トークンを agenix で復号する。詳細は [grok-acp.md](grok-acp.md) を参照する。`rex.nix` は `inputs.rex` の home-manager モジュールを import し、tailnet のノードを有効にした個人用の Rex サーバーを systemd ユーザーサービスとして常駐させる。設定の詳細は [rex.md](rex.md) を参照する。
 
 ## OS ごとの差異
 
@@ -116,6 +116,7 @@ Linux 固有の home-manager 設定を置く。`docker.nix` は Docker CLI と b
 | ユーザー | `system.primaryUser` と `/Users/<user>` | uid 1000、isNormalUser、extraGroups | `hosts/` |
 | Git の署名鍵 | `~/.ssh/id_enclave_key` (Secure Enclave) | `~/.ssh/id_ed25519_signing` | `home/darwin/default.nix`、`home/linux/default.nix` |
 | Grok の agent leader | なし | systemd ユーザーサービスで常駐させ、クライアントは `use_leader = true` で接続する | `home/linux/grok-leader.nix`、`modules/nixos/grok.nix` |
+| Grok の ACP サーバー | なし | systemd ユーザーサービスで常駐させ、Tailscale Serve で tailnet の HTTPS 443 番から loopback の 2419 番へ転送する | `home/linux/grok-acp.nix`、`modules/nixos/tailscale.nix` |
 | Rex | なし | home-manager のモジュールで導入し、tailnet のノードを有効にした個人用サーバーを systemd ユーザーサービスで常駐させる | `home/linux/rex.nix` |
 | フォント、シェル、Neovim overlay、llm-agents | 共通 | 共通 | `modules/` 直下 |
 
